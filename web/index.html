@@ -21,7 +21,6 @@
         <a href="#/gallery" data-route="gallery">Gallery</a>
         <a href="#/draw" data-route="draw">Draw</a>
         <a href="#/demonstration" data-route="demonstration">Demonstration</a>
-        <a href="#/image" data-route="image">Image <span class="badge">soon</span></a>
       </nav>
     </div>
   </header>
@@ -204,63 +203,6 @@
           <p id="decay-status" class="status" role="status"></p>
         </div>
       </article>
-    </section>
-
-    <!-- ================= IMAGE ================= -->
-    <section id="view-image" class="view" hidden>
-      <div class="page-head">
-        <h1>Draw from a picture</h1>
-        <p class="lead">
-          Upload a photo. Its edges are traced, chained into one path, and drawn with circles.
-          The picture is processed on the server and is not stored.
-        </p>
-      </div>
-
-      <div class="split">
-        <div class="card">
-          <div class="card-head">
-            <h2>1. Your picture</h2>
-            <p class="muted">PNG or JPEG, up to 5 MB. Simple, high-contrast pictures work best.</p>
-          </div>
-          <label id="image-drop" class="dropzone" tabindex="0">
-            <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-            <img id="image-preview" alt="Selected picture" hidden>
-            <span id="image-drop-text">Choose a picture, or drop it here</span>
-          </label>
-          <div class="control-row">
-            <label class="control-label" for="image-mode">Mode</label>
-            <select id="image-mode">
-              <option value="auto" selected>Automatic (recommended)</option>
-              <option value="strokes">Black lines on white (outlined letters, sketches)</option>
-              <option value="shapes">Filled shapes (solid letters, logos, silhouettes)</option>
-              <option value="lines">Edges of a photo or painting</option>
-            </select>
-          </div>
-          <div class="control-row">
-            <label class="control-label" for="image-detail">Detail</label>
-            <select id="image-detail">
-              <option value="low">Low</option>
-              <option value="medium" selected>Medium</option>
-              <option value="high">High</option>
-            </select>
-          </div>
-          <div class="toolbar">
-            <button id="btn-trace" class="btn primary" type="button" disabled>Trace the edges</button>
-          </div>
-          <p id="image-status" class="status" role="status"></p>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h2>2. Reconstruction</h2>
-            <p class="muted">Each circle is one Fourier coefficient. Use Track to follow the tracing.</p>
-          </div>
-          <div id="image-player">
-            <p class="muted placeholder">The reconstruction will appear here.</p>
-          </div>
-          <div id="image-details" class="details"></div>
-        </div>
-      </div>
     </section>
 
   </main>

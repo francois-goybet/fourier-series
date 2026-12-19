@@ -66,11 +66,10 @@ function renderDetails(container, coefficients, terms) {
 
 /* ---------- Routing ---------- */
 
-const VIEWS = ["gallery", "draw", "demonstration", "image"];
+const VIEWS = ["gallery", "draw", "demonstration"];
 let galleryLoaded = false;
 let drawReady = false;
 let demonstrationReady = false;
-let imageReady = false;
 
 function currentView() {
   const name = location.hash.replace(/^#\//, "");
@@ -92,7 +91,6 @@ function route() {
 
   if (name === "gallery" && !galleryLoaded) loadGallery();
   if (name === "draw" && !drawReady) initDraw();
-  if (name === "image" && !imageReady) initImage();
   if (name === "demonstration" && !demonstrationReady) {
     demonstrationReady = true;
     initDemonstration();
@@ -332,93 +330,6 @@ function initDraw() {
 
   clearReplay();
   redrawStrokes();
-}
-
-/* ---------- Image: upload and trace ---------- */
-
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-let imageFile = null;
-let imagePlayer = null;
-let previewUrl = null;
-
-function setImageFile(file) {
-  const status = $("#image-status");
-  if (!file) return;
-  if (!file.type.startsWith("image/")) {
-    setStatus(status, "Please choose a picture (PNG, JPEG or WebP).", "error");
-    return;
-  }
-  if (file.size > MAX_IMAGE_BYTES) {
-    setStatus(status, "The picture must be 5 MB or smaller.", "error");
-    return;
-  }
-  imageFile = file;
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
-  previewUrl = URL.createObjectURL(file);
-  const preview = $("#image-preview");
-  preview.src = previewUrl;
-  preview.hidden = false;
-  $("#image-drop-text").hidden = true;
-  $("#btn-trace").disabled = false;
-  setStatus(status, `${file.name} selected.`);
-}
-
-async function traceImage() {
-  const status = $("#image-status");
-  const button = $("#btn-trace");
-  if (!imageFile) return;
-
-  button.disabled = true;
-  setStatus(status, "Tracing the edges… this can take a few seconds.");
-  const form = new FormData();
-  form.append("file", imageFile);
-  form.append("mode", $("#image-mode").value);
-  form.append("detail", $("#image-detail").value);
-
-  try {
-    const data = await api("/api/image", { method: "POST", body: form });
-    if (imagePlayer) imagePlayer.destroy();
-    const details = $("#image-details");
-    imagePlayer = mountPlayer($("#image-player"), {
-      data,
-      terms: Math.min(60, data.coefficients.length),
-      onTermsChange: (count) => renderDetails(details, data.coefficients, count),
-    });
-    setStatus(status, "Edges traced and decomposed.", "success");
-  } catch (error) {
-    setStatus(status, error.message, "error");
-  } finally {
-    button.disabled = false;
-  }
-}
-
-function initImage() {
-  imageReady = true;
-  const drop = $("#image-drop");
-  const input = $("#image-input");
-
-  drop.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      input.click();
-    }
-  });
-  input.addEventListener("change", () => setImageFile(input.files[0]));
-  ["dragenter", "dragover"].forEach((type) =>
-    drop.addEventListener(type, (event) => {
-      event.preventDefault();
-      drop.classList.add("dragging");
-    })
-  );
-  ["dragleave", "drop"].forEach((type) =>
-    drop.addEventListener(type, (event) => {
-      event.preventDefault();
-      drop.classList.remove("dragging");
-    })
-  );
-  drop.addEventListener("drop", (event) => setImageFile(event.dataTransfer.files[0]));
-
-  $("#btn-trace").addEventListener("click", traceImage);
 }
 
 /* ---------- Start ---------- */

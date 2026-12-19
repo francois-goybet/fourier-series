@@ -13,7 +13,6 @@ animations run in the browser.
   1. why `exp(2iπnt)` is a rotating circle,
   2. a drawing as a function: points and periodic cubic splines,
   3. why the Fourier coefficients work (orthogonality, Parseval, decay).
-- **Image** (planned): extract an outline from a photo.
 
 ## Project layout
 
@@ -25,7 +24,7 @@ backend/
   precompute.py  builds the examples once and stores them in data/precomputed/
   app.py         FastAPI application and static website
 web/
-  index.html     single page, routed with #/gallery, #/draw, #/demonstration, #/image
+  index.html     single page, routed with #/gallery, #/draw, #/demonstration
   css/style.css
   js/app.js            gallery, drawing, routing
   js/epicycles.js      rotating-circle animation on canvas
