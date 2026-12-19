@@ -578,3 +578,5 @@ select {
 
 /* Random circles demo: keep the player at a comfortable size */
 #random-player { max-width: 320px; margin: 0 auto; }
+/* Random circles: button centred above the player */
+.about-demo .toolbar { justify-content: center; margin: 0 0 14px; }
