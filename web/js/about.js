@@ -18,14 +18,20 @@ function randomCoefficients() {
   const circles = Array.from({ length: MAX_CIRCLES }, () => {
     let speed = 0;
     while (speed === 0) speed = randomInt(-MAX_SPEED, MAX_SPEED);
-    return { radius: randomInt(1, MAX_RADIUS), speed };
+    // Random starting angle, so the circles do not all line up on the horizontal axis at t = 0.
+    return { radius: randomInt(1, MAX_RADIUS), speed, phase: Math.random() * Math.PI * 2 };
   });
   // Display scale only: the coefficients stay integers, and the whole set fits in the unit square.
   const total = circles.reduce((sum, c) => sum + c.radius, 0);
   const k = 1 / (2 * total);
   return [
     { n: 0, re: 0.5, im: 0.5, amp: 0 }, // centre of the picture: the constant term
-    ...circles.map(({ radius, speed }) => ({ n: speed, re: radius * k, im: 0, amp: radius * k })),
+    ...circles.map(({ radius, speed, phase }) => ({
+      n: speed,
+      re: radius * k * Math.cos(phase),
+      im: radius * k * Math.sin(phase),
+      amp: radius * k,
+    })),
   ];
 }
 
