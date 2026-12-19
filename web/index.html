@@ -38,7 +38,7 @@
         </p>
         <p class="byline">
           I am <a href="https://francois-goybet.github.io" target="_blank" rel="noopener">François Goybet</a>.
-          This is the project I wanted to present at my grand oral of the French baccalauréat.
+          This is the project I wanted to present at my Grand Oral of the French baccalauréat.
           My idea was simple: every continuous drawing can be written as a sum of circles.
           I did not yet have the level to understand how to build those circles.
           After my studies at EPFL, I finally understood.
@@ -92,54 +92,64 @@
       </div>
 
       <article class="doc">
-        <h2>The grand oral project</h2>
+        <h2>The Grand Oral project</h2>
         <p>
-          This was my project for the grand oral. The question was simple: how can a drawing be a sum of circles?
+          This was my project for the Grand Oral. The question was simple: how can a drawing be a sum of circles?
           Each circle has a radius and a speed, and the drawing is the path traced by the sum of all of them.
           Building the right circles for a given drawing was beyond what I could do at school.
         </p>
 
         <h2>Try it: random circles</h2>
         <p>
-          Below, every circle has a random integer radius and a random integer speed.
+          Every circle below has a random integer radius and a random integer speed.
           A negative speed means the circle turns clockwise.
-          Choose how many circles to use, then press the button to draw new random ones.
+          Use the controls to choose how many circles to draw, and to change the speed and the zoom.
+          Press the button for new random circles.
         </p>
-
         <div class="card about-demo">
-          <div class="about-controls">
-            <label class="range">
-              <span>Circles</span>
-              <input id="random-count" type="range" min="1" max="20" step="1" value="10" aria-label="Number of circles">
-              <output id="random-count-out">10</output>
-            </label>
+          <div class="toolbar">
             <button id="random-new" class="btn primary" type="button">New random circles</button>
           </div>
-          <div class="square">
-            <canvas id="random-canvas" aria-label="Sum of random circles"></canvas>
-          </div>
-          <ol id="random-list" class="circle-list"></ol>
+          <div id="random-player"></div>
         </div>
 
         <h2>The reverse problem</h2>
         <p>
-          The random circles start from numbers and draw a shape. My project after EPFL is the reverse:
-          start from a drawing and find the circles that produce it.
-          For this I use Fourier's theory.
+          Now the reverse. Take a drawing, given by \(n\) points \(P_0, \dots, P_{n-1}\) along its outline.
+          A spline through these points gives two functions \(x(t)\) and \(y(t)\), for \(t \in [0, 1)\),
+          that pass through every point and close smoothly.
+          Put them together as one complex-valued function: \(z(t) = x(t) + i\,y(t)\).
+        </p>
+        <p>
+          Fourier's theory says that \(z(t) = \sum_{n \in \mathbb{Z}} c_n\, e^{2i\pi n t}\), so the drawing is a sum of circles,
+          one per coefficient \(c_n\). The question is: how do we find these \(c_n\)?
         </p>
 
-        <h2>Fourier's argument, in short</h2>
+        <div class="card about-demo">
+          <div class="card-head">
+            <h2>Your points</h2>
+            <p class="muted">Click at least three points around a shape, in order. The spline and the circles are computed on the server.</p>
+          </div>
+          <div class="square">
+            <canvas id="points-canvas" aria-label="Click to place points"></canvas>
+          </div>
+          <div class="toolbar">
+            <button id="points-clear" class="btn ghost" type="button">Clear points</button>
+            <button id="points-compute" class="btn primary" type="button" disabled>Compute the circles</button>
+          </div>
+          <p id="points-status" class="status" role="status"></p>
+          <div id="points-player"></div>
+        </div>
+
+        <h2>How to find the \(c_n\)</h2>
+        <p><strong>Orthogonality.</strong> For integers \(m, n\), \(\int_0^1 e^{2i\pi(m-n)t}\,dt\) equals \(1\) if \(m = n\) and \(0\) otherwise.
+          If \(k \neq 0\), the integral of \(e^{2i\pi k t}\) over one period is \(\big[e^{2i\pi k t}/(2i\pi k)\big]_0^1 = 0\).</p>
+        <p><strong>The formula.</strong> Multiply \(z(t) = \sum_m c_m\, e^{2i\pi m t}\) by \(e^{-2i\pi n t}\) and integrate over one period.
+          By orthogonality, every term vanishes except \(m = n\):</p>
+        \[ c_n = \int_0^1 z(t)\, e^{-2i\pi n t}\, dt. \]
         <p>
-          Let \(z(t)\) be a drawing, for \(t \in [0, 1)\), written as
-          \(z(t) = \sum_{n \in \mathbb{Z}} c_n\, e^{2i\pi n t}\), where each term is one circle.
-          Fix an integer \(m\) and multiply both sides by \(e^{-2i\pi m t}\), then integrate over one period.
-          For an integer \(k \neq 0\), \(\int_0^1 e^{2i\pi k t}\,dt = 0\), while for \(k = 0\) the integral is \(1\).
-          So every term disappears except the one with \(n = m\):
-        </p>
-        \[ \int_0^1 z(t)\, e^{-2i\pi m t}\, dt = c_m. \]
-        <p>
-          The circles are therefore forced: the drawing alone determines every \(c_m\).
-          The site computes them from points on the outline, using a discrete version of this integral.
+          So the circles are forced: the drawing alone determines every \(c_n\).
+          The site computes them from the points with a discrete version of this integral (an FFT).
           Showing that the sum really converges to the drawing needs a longer argument, which I leave aside here.
         </p>
       </article>
