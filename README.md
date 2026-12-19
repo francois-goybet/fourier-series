@@ -53,3 +53,14 @@ uvicorn backend.app:app --reload
 ```
 
 Then open http://127.0.0.1:8000.
+
+## Deploy
+
+The repository includes a `Dockerfile` and a `render.yaml` (Render Blueprint).
+Any host that runs Docker works: connect the repository, and the service
+listens on `$PORT`.
+
+```bash
+docker build -t fourier-series .
+docker run -p 8000:8000 fourier-series
+```

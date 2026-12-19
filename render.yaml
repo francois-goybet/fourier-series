@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: fourier-series
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/examples
+    autoDeploy: true
