@@ -1,0 +1,9 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+numpy>=1.26
+scipy>=1.11
+contourpy>=1.2
+scikit-image>=0.22
+skan>=0.11
+Pillow>=10
+python-multipart>=0.0.9

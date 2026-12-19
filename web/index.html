@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fourier Series: Drawing with Circles</title>
+  <meta name="description" content="Decompose a drawing into rotating circles with Fourier series. Gallery, freehand drawing, and the mathematics behind it.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>∑</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container nav">
+      <a href="#/gallery" class="brand"><span class="brand-mark" aria-hidden="true">∑</span>Fourier</a>
+      <nav class="tabs" aria-label="Main navigation">
+        <a href="#/gallery" data-route="gallery">Gallery</a>
+        <a href="#/draw" data-route="draw">Draw</a>
+        <a href="#/demonstration" data-route="demonstration">Demonstration</a>
+        <a href="#/image" data-route="image">Image <span class="badge">soon</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ================= GALLERY ================= -->
+    <section id="view-gallery" class="view" hidden>
+      <div class="hero">
+        <p class="eyebrow">Fourier series</p>
+        <h1>A drawing, made of turning circles</h1>
+        <p class="lead">
+          Any closed outline can be written as a sum of circles, each turning at its own speed and size.
+          The more circles you add, the closer the sum gets to the original drawing.
+        </p>
+        <div class="theory card" id="theory" aria-label="General formulas"></div>
+      </div>
+
+      <div id="gallery-status" class="status">Loading examples…</div>
+      <div id="gallery-grid" class="gallery"></div>
+    </section>
+
+    <!-- ================= DRAW ================= -->
+    <section id="view-draw" class="view" hidden>
+      <div class="page-head">
+        <h1>Draw your own outline</h1>
+        <p class="lead">Trace a shape with the mouse or your finger, then watch it being rebuilt from circles.</p>
+      </div>
+
+      <div class="split">
+        <div class="card">
+          <div class="card-head">
+            <h2>1. Your drawing</h2>
+            <p class="muted">The stroke is closed by a straight line back to its starting point.</p>
+          </div>
+          <div class="square">
+            <canvas id="draw-canvas" aria-label="Drawing area"></canvas>
+          </div>
+          <div class="toolbar">
+            <button id="btn-clear" class="btn ghost" type="button">Clear</button>
+            <button id="btn-compute" class="btn primary" type="button">Compute decomposition</button>
+          </div>
+          <p id="draw-status" class="status" role="status"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>2. Reconstruction</h2>
+            <p class="muted">Each circle is one Fourier coefficient. Use Track to follow the drawing.</p>
+          </div>
+          <div id="draw-player"></div>
+          <div id="draw-details" class="details"></div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DEMONSTRATION ================= -->
+    <section id="view-demonstration" class="view" hidden>
+      <div class="page-head">
+        <p class="eyebrow">Mathematics</p>
+        <h1>Why it works</h1>
+        <p class="lead">
+          A short, self-contained path from a rotating vector to the formulas used on this site.
+          Each figure is interactive.
+        </p>
+        <nav class="toc" aria-label="Contents">
+          <a href="#demo-circle" data-scroll="demo-circle">1. Why exp(2iπnt) is a circle</a>
+          <a href="#demo-spline" data-scroll="demo-spline">2. A drawing as a function</a>
+          <a href="#demo-coefficients" data-scroll="demo-coefficients">3. Why the coefficients work</a>
+        </nav>
+      </div>
+
+      <!-- 1 -->
+      <article class="doc" id="demo-circle">
+        <h2>1. Why does \(e^{2i\pi n t}\) describe a circle?</h2>
+
+        <p>Every point of the plane is a complex number \(x + i\,y\). Euler's formula links rotations and exponentials:</p>
+        \[ e^{i\theta} = \cos\theta + i\,\sin\theta \]
+
+        <p>The modulus is \(|e^{i\theta}| = \sqrt{\cos^2\theta + \sin^2\theta} = 1\), so \(e^{i\theta}\) lies on the unit circle. Its velocity is</p>
+        \[ \frac{d}{d\theta}\, e^{i\theta} = i\,e^{i\theta}. \]
+        <p>Multiplying by \(i\) rotates a vector by \(90^\circ\), and the speed has modulus \(1\). So the point moves around the circle at constant speed: \(\theta\) is the angle travelled.</p>
+
+        <p>Now let \(\theta = 2\pi n t\), with \(t\) a time in \([0, 1)\) and \(n\) an integer. Then</p>
+        \[ e^{2i\pi n t}, \qquad \frac{d}{dt}\, e^{2i\pi n t} = 2i\pi n\; e^{2i\pi n t}. \]
+        <p>The vector turns \(|n|\) times per unit of \(t\): counter-clockwise if \(n > 0\), clockwise if \(n < 0\), and it stays still if \(n = 0\). The integer \(n\) is the <em>frequency</em>.</p>
+
+        <p>A complex coefficient \(c = |c|\,e^{i\varphi}\) only adds a size and a starting angle:</p>
+        \[ c\,e^{2i\pi n t} = |c|\, e^{i(2\pi n t + \varphi)}. \]
+        <p>This is a circle of radius \(|c|\), turning \(n\) times per unit of \(t\), starting at angle \(\varphi\). A sum of such terms, where each circle is centred on the tip of the previous one, is exactly the rotating-circle animation of this site.</p>
+
+        <div class="figure card">
+          <div class="figure-stage"><div class="square"><canvas id="euler-canvas" aria-label="Rotating unit vector"></canvas></div></div>
+          <div class="figure-controls">
+            <button id="euler-play" class="btn icon" type="button" aria-label="Play or pause">▶</button>
+            <label class="range">
+              <span>n</span>
+              <input id="euler-n" type="range" min="-3" max="3" step="1" value="1">
+              <output id="euler-n-out">1</output>
+            </label>
+            <label class="range">
+              <span>t</span>
+              <input id="euler-t" type="range" min="0" max="1" step="0.001" value="0.2">
+            </label>
+          </div>
+          <div id="euler-readout" class="formula"></div>
+        </div>
+      </article>
+
+      <!-- 2 -->
+      <article class="doc" id="demo-spline">
+        <h2>2. A drawing as a function: points and splines</h2>
+
+        <p>A closed outline is a function of a parameter \(t\), with values in the plane identified with \(\mathbb{C}\):</p>
+        \[ z(t) = x(t) + i\,y(t), \qquad t \in [0, 1), \qquad z(t + 1) = z(t). \]
+        <p>The last condition says the curve closes on itself. We never know \(z\) everywhere, only at a finite set of points \(P_0, \dots, P_{M-1}\) on the outline. To use Fourier analysis we need a smooth function passing through them.</p>
+
+        <p><strong>Parameter.</strong> We take \(t\) proportional to arc length. With \(s_0 = 0\) and \(s_{k+1} = s_k + |P_{k+1} - P_k|\), the total length is \(L = s_M\) and \(t = s / L\).</p>
+
+        <p><strong>Cubic spline.</strong> On each interval \([s_j, s_{j+1}]\) the coordinates are cubic polynomials:</p>
+        \[ S_j(s) = a_j + b_j\,(s - s_j) + c_j\,(s - s_j)^2 + d_j\,(s - s_j)^3. \]
+        <p>The \(4M\) unknowns are fixed by the following conditions, applied to \(x\) and \(y\) separately:</p>
+        <ul>
+          <li><strong>Interpolation:</strong> \(S_j(s_j) = P_j\) and \(S_j(s_{j+1}) = P_{j+1}\), so the curve passes through every point.</li>
+          <li><strong>Continuity of the derivatives:</strong> \(S_{j-1}'(s_j) = S_j'(s_j)\) and \(S_{j-1}''(s_j) = S_j''(s_j)\). The curve has no corner and its curvature is continuous.</li>
+          <li><strong>Periodicity:</strong> \(S'(0) = S'(L)\) and \(S''(0) = S''(L)\), so the closed curve joins smoothly at its starting point.</li>
+        </ul>
+        <p>These equations form a linear system with a unique solution, so the spline is well defined. Its second derivative is continuous, which will matter in section 3.</p>
+
+        <div class="figure card">
+          <div class="figure-stage"><div class="square"><canvas id="spline-canvas" aria-label="Click to place points"></canvas></div></div>
+          <div class="figure-controls">
+            <button id="spline-clear" class="btn ghost" type="button">Clear points</button>
+          </div>
+          <p class="muted">Dashed line: the polygon through the points. Solid line: the periodic cubic spline.</p>
+          <p id="spline-status" class="status" role="status"></p>
+        </div>
+      </article>
+
+      <!-- 3 -->
+      <article class="doc" id="demo-coefficients">
+        <h2>3. Why the Fourier coefficients work</h2>
+
+        <p><strong>Orthogonality.</strong> For integers \(m, n\),</p>
+        \[ \int_0^1 e^{2i\pi(m-n)t}\,dt = \begin{cases} 1 & \text{if } m = n, \\ 0 & \text{if } m \neq n. \end{cases} \]
+        <p>Indeed, if \(k \neq 0\) then \(\int_0^1 e^{2i\pi k t}\,dt = \big[\, e^{2i\pi k t} / (2i\pi k) \,\big]_0^1 = 0\), because \(e^{2i\pi k} = 1\).</p>
+
+        <p><strong>Why \(c_n\) is forced.</strong> Suppose \(z(t) = \sum_{m} c_m\, e^{2i\pi m t}\). Multiply both sides by \(e^{-2i\pi n t}\) and integrate over one period. Integrating term by term, orthogonality kills every term except \(m = n\):</p>
+        \[ \int_0^1 z(t)\,e^{-2i\pi n t}\,dt = \sum_m c_m \int_0^1 e^{2i\pi(m-n)t}\,dt = c_n. \]
+        <p>So the coefficients are not a guess: they are the only values that can work. Geometrically, the functions \(e_n(t) = e^{2i\pi n t}\) are an orthonormal basis of the space of square-integrable periodic functions, for the inner product \(\langle f, g\rangle = \int_0^1 f\,\overline{g}\,dt\), and \(c_n = \langle z, e_n\rangle\) is the component of \(z\) along \(e_n\).</p>
+
+        <p><strong>Energy.</strong> Parseval's identity says the total energy is shared among the frequencies:</p>
+        \[ \int_0^1 |z(t)|^2\,dt = \sum_{n \in \mathbb{Z}} |c_n|^2. \]
+
+        <p><strong>Why keep the largest ones.</strong> If we keep only the frequencies in a set \(S\), the squared error is</p>
+        \[ \Big\| z - \sum_{n \in S} c_n e_n \Big\|^2 = \sum_{n \notin S} |c_n|^2. \]
+        <p>To make this smallest for a given number of circles, discard the smallest \(|c_n|\): this is why the site sorts the coefficients by modulus.</p>
+
+        <p><strong>Discrete version.</strong> The samples are \(z_k = z(k/M)\), \(k = 0, \dots, M-1\). Since \(\frac{1}{M}\sum_{k} e^{2i\pi(m-n)k/M} = 1\) when \(m - n\) is a multiple of \(M\) and \(0\) otherwise, the discrete coefficients</p>
+        \[ c_n \approx \frac{1}{M} \sum_{k=0}^{M-1} z_k\, e^{-2i\pi n k / M} \]
+        <p>are exact for the trigonometric polynomial that interpolates the samples. This sum is what the FFT computes in one pass. Frequencies beyond \(\pm M/2\) cannot be distinguished from lower ones (aliasing), which is why the samples must be dense enough.</p>
+
+        <p><strong>Why the coefficients decay.</strong> Integrating by parts over one period, and using periodicity to kill the boundary terms, gives \(\widehat{z'}(n) = 2i\pi n\,\hat z(n)\), where \(\hat z(n) = c_n\). Applying this three times to the spline, which is \(C^2\) and whose third derivative is piecewise constant and bounded by \(\|z'''\|_\infty\):</p>
+        \[ |c_n| = \frac{|\widehat{z'''}(n)|}{(2\pi |n|)^3} \le \frac{\|z'''\|_\infty}{(2\pi)^3\,|n|^3}. \]
+        <p>The coefficients therefore decay like \(1/|n|^3\). The smoother the outline, the faster they decay, and the fewer circles are needed for a good picture.</p>
+
+        <div class="figure card">
+          <div class="figure-stage"><canvas id="decay-canvas" aria-label="Bar chart of coefficient moduli"></canvas></div>
+          <div class="figure-controls">
+            <label class="range">
+              <span>Example</span>
+              <select id="decay-example">
+                <option value="france">Map of France</option>
+                <option value="nike">Nike swoosh</option>
+              </select>
+            </label>
+          </div>
+          <p class="muted">Bars show \(|c_n|\) for \(|n| \le 30\). The constant term \(c_0\) (the centre of mass) is shown in a different colour. Coefficients that are not among the 200 stored are shown as zero.</p>
+          <p id="decay-status" class="status" role="status"></p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================= IMAGE ================= -->
+    <section id="view-image" class="view" hidden>
+      <div class="page-head">
+        <h1>Draw from a picture</h1>
+        <p class="lead">
+          Upload a photo. Its edges are traced, chained into one path, and drawn with circles.
+          The picture is processed on the server and is not stored.
+        </p>
+      </div>
+
+      <div class="split">
+        <div class="card">
+          <div class="card-head">
+            <h2>1. Your picture</h2>
+            <p class="muted">PNG or JPEG, up to 5 MB. Simple, high-contrast pictures work best.</p>
+          </div>
+          <label id="image-drop" class="dropzone" tabindex="0">
+            <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+            <img id="image-preview" alt="Selected picture" hidden>
+            <span id="image-drop-text">Choose a picture, or drop it here</span>
+          </label>
+          <div class="control-row">
+            <label class="control-label" for="image-mode">Mode</label>
+            <select id="image-mode">
+              <option value="auto" selected>Automatic (recommended)</option>
+              <option value="strokes">Black lines on white (outlined letters, sketches)</option>
+              <option value="shapes">Filled shapes (solid letters, logos, silhouettes)</option>
+              <option value="lines">Edges of a photo or painting</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <label class="control-label" for="image-detail">Detail</label>
+            <select id="image-detail">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="toolbar">
+            <button id="btn-trace" class="btn primary" type="button" disabled>Trace the edges</button>
+          </div>
+          <p id="image-status" class="status" role="status"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>2. Reconstruction</h2>
+            <p class="muted">Each circle is one Fourier coefficient. Use Track to follow the tracing.</p>
+          </div>
+          <div id="image-player">
+            <p class="muted placeholder">The reconstruction will appear here.</p>
+          </div>
+          <div id="image-details" class="details"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">Calculations in Python (NumPy, SciPy, FastAPI) · Rendering in the browser</div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
