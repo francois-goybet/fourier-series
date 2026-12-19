@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fourier Series: Drawing with Circles</title>
-  <meta name="description" content="Decompose a drawing into rotating circles with Fourier series. Gallery, freehand drawing, and the mathematics behind it.">
+  <meta name="description" content="Every continuous drawing can be written as a sum of circles. Gallery, an interactive demo, and the story behind the project.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>∑</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,32 +19,38 @@
       <a href="#/gallery" class="brand"><span class="brand-mark" aria-hidden="true">∑</span>Fourier</a>
       <nav class="tabs" aria-label="Main navigation">
         <a href="#/gallery" data-route="gallery">Gallery</a>
-        <a href="#/draw" data-route="draw">Draw</a>
-        <a href="#/demonstration" data-route="demonstration">Demonstration</a>
+        <a href="#/demo" data-route="demo">Demo</a>
+        <a href="#/about" data-route="about">About</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
 
-    <!-- ================= GALLERY ================= -->
+    <!-- ================= GALLERY (home) ================= -->
     <section id="view-gallery" class="view" hidden>
       <div class="hero">
         <p class="eyebrow">Fourier series</p>
         <h1>A drawing, made of turning circles</h1>
         <p class="lead">
-          Any closed outline can be written as a sum of circles, each turning at its own speed and size.
+          Every continuous drawing can be represented as a sum of circles.
           The more circles you add, the closer the sum gets to the original drawing.
         </p>
-        <div class="theory card" id="theory" aria-label="General formulas"></div>
+        <p class="byline">
+          I am <a href="https://francois-goybet.github.io" target="_blank" rel="noopener">François Goybet</a>.
+          This is the project I wanted to present at my grand oral of the French baccalauréat.
+          My idea was simple: every continuous drawing can be written as a sum of circles.
+          I did not yet have the level to understand how to build those circles.
+          After my studies at EPFL, I finally understood.
+        </p>
       </div>
 
       <div id="gallery-status" class="status">Loading examples…</div>
       <div id="gallery-grid" class="gallery"></div>
     </section>
 
-    <!-- ================= DRAW ================= -->
-    <section id="view-draw" class="view" hidden>
+    <!-- ================= DEMO (draw your own) ================= -->
+    <section id="view-demo" class="view" hidden>
       <div class="page-head">
         <h1>Draw your own outline</h1>
         <p class="lead">Trace a shape with the mouse or your finger, then watch it being rebuilt from circles.</p>
@@ -71,137 +77,71 @@
             <h2>2. Reconstruction</h2>
             <p class="muted">Each circle is one Fourier coefficient. Use Track to follow the drawing.</p>
           </div>
-          <div id="draw-player"></div>
-          <div id="draw-details" class="details"></div>
-        </div>
+          <div id="draw-player">
+            <p class="muted placeholder">Compute the decomposition to see the reconstruction here.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= DEMONSTRATION ================= -->
-    <section id="view-demonstration" class="view" hidden>
+    <!-- ================= ABOUT ================= -->
+    <section id="view-about" class="view" hidden>
       <div class="page-head">
-        <p class="eyebrow">Mathematics</p>
-        <h1>Why it works</h1>
-        <p class="lead">
-          A short, self-contained path from a rotating vector to the formulas used on this site.
-          Each figure is interactive.
-        </p>
-        <nav class="toc" aria-label="Contents">
-          <a href="#demo-circle" data-scroll="demo-circle">1. Why exp(2iπnt) is a circle</a>
-          <a href="#demo-spline" data-scroll="demo-spline">2. A drawing as a function</a>
-          <a href="#demo-coefficients" data-scroll="demo-coefficients">3. Why the coefficients work</a>
-        </nav>
+        <p class="eyebrow">About</p>
+        <h1>From random circles to a drawing</h1>
       </div>
 
-      <!-- 1 -->
-      <article class="doc" id="demo-circle">
-        <h2>1. Why does \(e^{2i\pi n t}\) describe a circle?</h2>
+      <article class="doc">
+        <h2>The grand oral project</h2>
+        <p>
+          This was my project for the grand oral. The question was simple: how can a drawing be a sum of circles?
+          Each circle has a radius and a speed, and the drawing is the path traced by the sum of all of them.
+          Building the right circles for a given drawing was beyond what I could do at school.
+        </p>
 
-        <p>Every point of the plane is a complex number \(x + i\,y\). Euler's formula links rotations and exponentials:</p>
-        \[ e^{i\theta} = \cos\theta + i\,\sin\theta \]
+        <h2>Try it: random circles</h2>
+        <p>
+          Below, every circle has a random integer radius and a random integer speed.
+          A negative speed means the circle turns clockwise.
+          Choose how many circles to use, then press the button to draw new random ones.
+        </p>
 
-        <p>The modulus is \(|e^{i\theta}| = \sqrt{\cos^2\theta + \sin^2\theta} = 1\), so \(e^{i\theta}\) lies on the unit circle. Its velocity is</p>
-        \[ \frac{d}{d\theta}\, e^{i\theta} = i\,e^{i\theta}. \]
-        <p>Multiplying by \(i\) rotates a vector by \(90^\circ\), and the speed has modulus \(1\). So the point moves around the circle at constant speed: \(\theta\) is the angle travelled.</p>
-
-        <p>Now let \(\theta = 2\pi n t\), with \(t\) a time in \([0, 1)\) and \(n\) an integer. Then</p>
-        \[ e^{2i\pi n t}, \qquad \frac{d}{dt}\, e^{2i\pi n t} = 2i\pi n\; e^{2i\pi n t}. \]
-        <p>The vector turns \(|n|\) times per unit of \(t\): counter-clockwise if \(n > 0\), clockwise if \(n < 0\), and it stays still if \(n = 0\). The integer \(n\) is the <em>frequency</em>.</p>
-
-        <p>A complex coefficient \(c = |c|\,e^{i\varphi}\) only adds a size and a starting angle:</p>
-        \[ c\,e^{2i\pi n t} = |c|\, e^{i(2\pi n t + \varphi)}. \]
-        <p>This is a circle of radius \(|c|\), turning \(n\) times per unit of \(t\), starting at angle \(\varphi\). A sum of such terms, where each circle is centred on the tip of the previous one, is exactly the rotating-circle animation of this site.</p>
-
-        <div class="figure card">
-          <div class="figure-stage"><div class="square"><canvas id="euler-canvas" aria-label="Rotating unit vector"></canvas></div></div>
-          <div class="figure-controls">
-            <button id="euler-play" class="btn icon" type="button" aria-label="Play or pause">▶</button>
+        <div class="card about-demo">
+          <div class="about-controls">
             <label class="range">
-              <span>n</span>
-              <input id="euler-n" type="range" min="-3" max="3" step="1" value="1">
-              <output id="euler-n-out">1</output>
+              <span>Circles</span>
+              <input id="random-count" type="range" min="1" max="20" step="1" value="10" aria-label="Number of circles">
+              <output id="random-count-out">10</output>
             </label>
-            <label class="range">
-              <span>t</span>
-              <input id="euler-t" type="range" min="0" max="1" step="0.001" value="0.2">
-            </label>
+            <button id="random-new" class="btn primary" type="button">New random circles</button>
           </div>
-          <div id="euler-readout" class="formula"></div>
-        </div>
-      </article>
-
-      <!-- 2 -->
-      <article class="doc" id="demo-spline">
-        <h2>2. A drawing as a function: points and splines</h2>
-
-        <p>A closed outline is a function of a parameter \(t\), with values in the plane identified with \(\mathbb{C}\):</p>
-        \[ z(t) = x(t) + i\,y(t), \qquad t \in [0, 1), \qquad z(t + 1) = z(t). \]
-        <p>The last condition says the curve closes on itself. We never know \(z\) everywhere, only at a finite set of points \(P_0, \dots, P_{M-1}\) on the outline. To use Fourier analysis we need a smooth function passing through them.</p>
-
-        <p><strong>Parameter.</strong> We take \(t\) proportional to arc length. With \(s_0 = 0\) and \(s_{k+1} = s_k + |P_{k+1} - P_k|\), the total length is \(L = s_M\) and \(t = s / L\).</p>
-
-        <p><strong>Cubic spline.</strong> On each interval \([s_j, s_{j+1}]\) the coordinates are cubic polynomials:</p>
-        \[ S_j(s) = a_j + b_j\,(s - s_j) + c_j\,(s - s_j)^2 + d_j\,(s - s_j)^3. \]
-        <p>The \(4M\) unknowns are fixed by the following conditions, applied to \(x\) and \(y\) separately:</p>
-        <ul>
-          <li><strong>Interpolation:</strong> \(S_j(s_j) = P_j\) and \(S_j(s_{j+1}) = P_{j+1}\), so the curve passes through every point.</li>
-          <li><strong>Continuity of the derivatives:</strong> \(S_{j-1}'(s_j) = S_j'(s_j)\) and \(S_{j-1}''(s_j) = S_j''(s_j)\). The curve has no corner and its curvature is continuous.</li>
-          <li><strong>Periodicity:</strong> \(S'(0) = S'(L)\) and \(S''(0) = S''(L)\), so the closed curve joins smoothly at its starting point.</li>
-        </ul>
-        <p>These equations form a linear system with a unique solution, so the spline is well defined. Its second derivative is continuous, which will matter in section 3.</p>
-
-        <div class="figure card">
-          <div class="figure-stage"><div class="square"><canvas id="spline-canvas" aria-label="Click to place points"></canvas></div></div>
-          <div class="figure-controls">
-            <button id="spline-clear" class="btn ghost" type="button">Clear points</button>
+          <div class="square">
+            <canvas id="random-canvas" aria-label="Sum of random circles"></canvas>
           </div>
-          <p class="muted">Dashed line: the polygon through the points. Solid line: the periodic cubic spline.</p>
-          <p id="spline-status" class="status" role="status"></p>
+          <ol id="random-list" class="circle-list"></ol>
         </div>
-      </article>
 
-      <!-- 3 -->
-      <article class="doc" id="demo-coefficients">
-        <h2>3. Why the Fourier coefficients work</h2>
+        <h2>The reverse problem</h2>
+        <p>
+          The random circles start from numbers and draw a shape. My project after EPFL is the reverse:
+          start from a drawing and find the circles that produce it.
+          For this I use Fourier's theory.
+        </p>
 
-        <p><strong>Orthogonality.</strong> For integers \(m, n\),</p>
-        \[ \int_0^1 e^{2i\pi(m-n)t}\,dt = \begin{cases} 1 & \text{if } m = n, \\ 0 & \text{if } m \neq n. \end{cases} \]
-        <p>Indeed, if \(k \neq 0\) then \(\int_0^1 e^{2i\pi k t}\,dt = \big[\, e^{2i\pi k t} / (2i\pi k) \,\big]_0^1 = 0\), because \(e^{2i\pi k} = 1\).</p>
-
-        <p><strong>Why \(c_n\) is forced.</strong> Suppose \(z(t) = \sum_{m} c_m\, e^{2i\pi m t}\). Multiply both sides by \(e^{-2i\pi n t}\) and integrate over one period. Integrating term by term, orthogonality kills every term except \(m = n\):</p>
-        \[ \int_0^1 z(t)\,e^{-2i\pi n t}\,dt = \sum_m c_m \int_0^1 e^{2i\pi(m-n)t}\,dt = c_n. \]
-        <p>So the coefficients are not a guess: they are the only values that can work. Geometrically, the functions \(e_n(t) = e^{2i\pi n t}\) are an orthonormal basis of the space of square-integrable periodic functions, for the inner product \(\langle f, g\rangle = \int_0^1 f\,\overline{g}\,dt\), and \(c_n = \langle z, e_n\rangle\) is the component of \(z\) along \(e_n\).</p>
-
-        <p><strong>Energy.</strong> Parseval's identity says the total energy is shared among the frequencies:</p>
-        \[ \int_0^1 |z(t)|^2\,dt = \sum_{n \in \mathbb{Z}} |c_n|^2. \]
-
-        <p><strong>Why keep the largest ones.</strong> If we keep only the frequencies in a set \(S\), the squared error is</p>
-        \[ \Big\| z - \sum_{n \in S} c_n e_n \Big\|^2 = \sum_{n \notin S} |c_n|^2. \]
-        <p>To make this smallest for a given number of circles, discard the smallest \(|c_n|\): this is why the site sorts the coefficients by modulus.</p>
-
-        <p><strong>Discrete version.</strong> The samples are \(z_k = z(k/M)\), \(k = 0, \dots, M-1\). Since \(\frac{1}{M}\sum_{k} e^{2i\pi(m-n)k/M} = 1\) when \(m - n\) is a multiple of \(M\) and \(0\) otherwise, the discrete coefficients</p>
-        \[ c_n \approx \frac{1}{M} \sum_{k=0}^{M-1} z_k\, e^{-2i\pi n k / M} \]
-        <p>are exact for the trigonometric polynomial that interpolates the samples. This sum is what the FFT computes in one pass. Frequencies beyond \(\pm M/2\) cannot be distinguished from lower ones (aliasing), which is why the samples must be dense enough.</p>
-
-        <p><strong>Why the coefficients decay.</strong> Integrating by parts over one period, and using periodicity to kill the boundary terms, gives \(\widehat{z'}(n) = 2i\pi n\,\hat z(n)\), where \(\hat z(n) = c_n\). Applying this three times to the spline, which is \(C^2\) and whose third derivative is piecewise constant and bounded by \(\|z'''\|_\infty\):</p>
-        \[ |c_n| = \frac{|\widehat{z'''}(n)|}{(2\pi |n|)^3} \le \frac{\|z'''\|_\infty}{(2\pi)^3\,|n|^3}. \]
-        <p>The coefficients therefore decay like \(1/|n|^3\). The smoother the outline, the faster they decay, and the fewer circles are needed for a good picture.</p>
-
-        <div class="figure card">
-          <div class="figure-stage"><canvas id="decay-canvas" aria-label="Bar chart of coefficient moduli"></canvas></div>
-          <div class="figure-controls">
-            <label class="range">
-              <span>Example</span>
-              <select id="decay-example">
-                <option value="france">Map of France</option>
-                <option value="nike">Nike swoosh</option>
-              </select>
-            </label>
-          </div>
-          <p class="muted">Bars show \(|c_n|\) for \(|n| \le 30\). The constant term \(c_0\) (the centre of mass) is shown in a different colour. Coefficients that are not among the 200 stored are shown as zero.</p>
-          <p id="decay-status" class="status" role="status"></p>
-        </div>
+        <h2>Fourier's argument, in short</h2>
+        <p>
+          Let \(z(t)\) be a drawing, for \(t \in [0, 1)\), written as
+          \(z(t) = \sum_{n \in \mathbb{Z}} c_n\, e^{2i\pi n t}\), where each term is one circle.
+          Fix an integer \(m\) and multiply both sides by \(e^{-2i\pi m t}\), then integrate over one period.
+          For an integer \(k \neq 0\), \(\int_0^1 e^{2i\pi k t}\,dt = 0\), while for \(k = 0\) the integral is \(1\).
+          So every term disappears except the one with \(n = m\):
+        </p>
+        \[ \int_0^1 z(t)\, e^{-2i\pi m t}\, dt = c_m. \]
+        <p>
+          The circles are therefore forced: the drawing alone determines every \(c_m\).
+          The site computes them from points on the outline, using a discrete version of this integral.
+          Showing that the sum really converges to the drawing needs a longer argument, which I leave aside here.
+        </p>
       </article>
     </section>
 

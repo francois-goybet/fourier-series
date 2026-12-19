@@ -1,6 +1,5 @@
 import { mountPlayer } from "./player.js";
-import { coefficientLatex, THEORY } from "./formulas.js";
-import { initDemonstration } from "./demonstration.js";
+import { initAbout } from "./about.js";
 
 /* ---------- Helpers ---------- */
 
@@ -22,54 +21,18 @@ async function api(path, options) {
   return response.json();
 }
 
-/** Render LaTeX into an element with KaTeX. */
-function renderMath(element, latex, displayMode = true) {
-  // maxExpand: long formulas need more macro expansions than the default.
-  katex.render(latex, element, { displayMode, throwOnError: false, maxExpand: 100000 });
-}
-
 /** Set a status line with an optional style class (success / error). */
 function setStatus(element, message, kind = "") {
   element.textContent = message;
   element.className = `status ${kind}`.trim();
 }
 
-/** Run `fn` at most once per animation frame, with the latest argument. */
-function frameThrottle(fn) {
-  let pending = null;
-  let lastArg;
-  return (arg) => {
-    lastArg = arg;
-    if (pending !== null) return;
-    pending = requestAnimationFrame(() => {
-      pending = null;
-      fn(lastArg);
-    });
-  };
-}
-
-/**
- * Formula panel: only the largest coefficients. The full series is not shown,
- * because it is too long to read.
- */
-function renderDetails(container, coefficients, terms) {
-  const heading = document.createElement("h3");
-  heading.textContent = "Largest coefficients";
-  const rows = coefficients.slice(0, Math.min(terms, 5)).map((c) => {
-    const row = document.createElement("div");
-    row.className = "math-row";
-    renderMath(row, coefficientLatex(c), false);
-    return row;
-  });
-  container.replaceChildren(heading, ...rows);
-}
-
 /* ---------- Routing ---------- */
 
-const VIEWS = ["gallery", "draw", "demonstration"];
+const VIEWS = ["gallery", "demo", "about"];
 let galleryLoaded = false;
-let drawReady = false;
-let demonstrationReady = false;
+let demoReady = false;
+let aboutReady = false;
 
 function currentView() {
   const name = location.hash.replace(/^#\//, "");
@@ -90,35 +53,16 @@ function route() {
   window.scrollTo({ top: 0, behavior: "instant" });
 
   if (name === "gallery" && !galleryLoaded) loadGallery();
-  if (name === "draw" && !drawReady) initDraw();
-  if (name === "demonstration" && !demonstrationReady) {
-    demonstrationReady = true;
-    initDemonstration();
+  if (name === "demo" && !demoReady) initDemo();
+  if (name === "about" && !aboutReady) {
+    aboutReady = true;
+    initAbout();
   }
 }
 
 window.addEventListener("hashchange", route);
 
-// In-page links (table of contents) scroll to a section without changing the route.
-document.addEventListener("click", (event) => {
-  const link = event.target.closest("a[data-scroll]");
-  if (!link) return;
-  event.preventDefault();
-  document.getElementById(link.dataset.scroll)?.scrollIntoView({ behavior: "smooth", block: "start" });
-});
-
 /* ---------- Gallery ---------- */
-
-function renderTheory() {
-  $("#theory").replaceChildren(
-    ...THEORY.map((latex) => {
-      const row = document.createElement("div");
-      row.className = "math-row";
-      renderMath(row, latex);
-      return row;
-    })
-  );
-}
 
 function buildExampleCard(data) {
   const card = document.createElement("article");
@@ -129,41 +73,17 @@ function buildExampleCard(data) {
         <h2></h2>
         <p class="muted description"></p>
       </div>
-      <button class="btn expand" type="button" aria-expanded="false">Expand</button>
     </div>
     <div class="example-body">
       <div class="example-player"></div>
-      <div class="example-details" hidden></div>
     </div>
   `;
   card.querySelector("h2").textContent = data.title;
   card.querySelector(".description").textContent = data.description;
 
-  const detailsEl = card.querySelector(".example-details");
-  const expandButton = card.querySelector(".expand");
-  let expanded = false;
-  let terms = 40;
-
-  const refreshDetails = frameThrottle(() => {
-    if (expanded) renderDetails(detailsEl, data.coefficients, terms);
-  });
-
   mountPlayer(card.querySelector(".example-player"), {
     data,
     terms: Math.min(40, data.coefficients.length),
-    onTermsChange: (count) => {
-      terms = count;
-      refreshDetails();
-    },
-  });
-
-  expandButton.addEventListener("click", () => {
-    expanded = !expanded;
-    card.classList.toggle("expanded", expanded);
-    detailsEl.hidden = !expanded;
-    expandButton.textContent = expanded ? "Collapse" : "Expand";
-    expandButton.setAttribute("aria-expanded", String(expanded));
-    if (expanded) refreshDetails();
   });
 
   return card;
@@ -172,7 +92,6 @@ function buildExampleCard(data) {
 async function loadGallery() {
   galleryLoaded = true;
   const status = $("#gallery-status");
-  renderTheory();
 
   try {
     const list = await api("/api/examples");
@@ -187,7 +106,7 @@ async function loadGallery() {
   }
 }
 
-/* ---------- Draw: freehand input and replay ---------- */
+/* ---------- Demo: freehand input and replay ---------- */
 
 let strokes = []; // each stroke is an array of [x, y] normalised to [0, 1]
 let isDrawing = false;
@@ -249,7 +168,6 @@ function clearReplay() {
   placeholder.className = "muted placeholder";
   placeholder.textContent = "Compute the decomposition to see the reconstruction here.";
   $("#draw-player").replaceChildren(placeholder);
-  $("#draw-details").replaceChildren();
 }
 
 function clearDrawing() {
@@ -288,16 +206,14 @@ async function computeDrawing() {
 
 function showReplay(data) {
   if (replay) replay.destroy();
-  const details = $("#draw-details");
   replay = mountPlayer($("#draw-player"), {
     data,
     terms: Math.min(30, data.coefficients.length),
-    onTermsChange: (count) => renderDetails(details, data.coefficients, count),
   });
 }
 
-function initDraw() {
-  drawReady = true;
+function initDemo() {
+  demoReady = true;
   drawCanvas = $("#draw-canvas");
   drawContext = drawCanvas.getContext("2d");
 

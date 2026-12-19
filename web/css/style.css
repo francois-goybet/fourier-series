@@ -564,3 +564,14 @@ select {
 /* Formula rows never overflow the panel */
 .details .math-row { overflow-x: auto; padding: 2px 0; }
 
+
+/* Home page byline */
+.byline { max-width: 680px; margin: 16px 0 0; color: var(--muted); }
+.byline a { color: var(--accent); }
+
+/* About page */
+.about-demo { margin: 16px 0 24px; }
+.about-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 12px; }
+.about-controls .range { flex: 1 1 260px; }
+.circle-list { margin: 12px 0 0; padding-left: 20px; columns: 2; color: var(--muted); font-size: 0.9rem; }
+.circle-list li { break-inside: avoid; }
