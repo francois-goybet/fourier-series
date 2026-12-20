@@ -125,22 +125,6 @@
           one per coefficient \(c_n\). The question is: how do we find these \(c_n\)?
         </p>
 
-        <div class="card about-demo">
-          <div class="card-head">
-            <h2>Your points</h2>
-            <p class="muted">Click at least three points around a shape, in order. The spline and the circles are computed on the server.</p>
-          </div>
-          <div class="square">
-            <canvas id="points-canvas" aria-label="Click to place points"></canvas>
-          </div>
-          <div class="toolbar">
-            <button id="points-clear" class="btn ghost" type="button">Clear points</button>
-            <button id="points-compute" class="btn primary" type="button" disabled>Compute the circles</button>
-          </div>
-          <p id="points-status" class="status" role="status"></p>
-          <div id="points-player"></div>
-        </div>
-
         <h2>How to find the \(c_n\)</h2>
         <p><strong>Orthogonality.</strong> For integers \(m, n\), \(\int_0^1 e^{2i\pi(m-n)t}\,dt\) equals \(1\) if \(m = n\) and \(0\) otherwise.
           If \(k \neq 0\), the integral of \(e^{2i\pi k t}\) over one period is \(\big[e^{2i\pi k t}/(2i\pi k)\big]_0^1 = 0\).</p>

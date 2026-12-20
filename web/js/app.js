@@ -69,21 +69,26 @@ function buildExampleCard(data) {
   card.className = "card example";
   card.innerHTML = `
     <div class="example-head">
-      <div>
-        <h2></h2>
-        <p class="muted description"></p>
-      </div>
+      <h2></h2>
+      <button class="btn expand" type="button" aria-expanded="false">Expand</button>
     </div>
     <div class="example-body">
       <div class="example-player"></div>
     </div>
   `;
   card.querySelector("h2").textContent = data.title;
-  card.querySelector(".description").textContent = data.description;
 
   mountPlayer(card.querySelector(".example-player"), {
     data,
     terms: Math.min(40, data.coefficients.length),
+  });
+
+  const expandButton = card.querySelector(".expand");
+  expandButton.addEventListener("click", () => {
+    const expanded = !card.classList.contains("expanded");
+    card.classList.toggle("expanded", expanded);
+    expandButton.textContent = expanded ? "Collapse" : "Expand";
+    expandButton.setAttribute("aria-expanded", String(expanded));
   });
 
   return card;

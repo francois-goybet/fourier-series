@@ -285,7 +285,6 @@ a { color: inherit; }
 
 /* Expanded: the example takes the full page width, canvas and formulas side by side. */
 .example.expanded { grid-column: 1 / -1; padding: 24px; }
-.example.expanded .example-body { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: start; }
 .example.expanded .example-head h2 { font-size: 1.6rem; }
 .example.expanded .square { max-width: 680px; }
 
@@ -580,3 +579,8 @@ select {
 #random-player { max-width: 320px; margin: 0 auto; }
 /* Random circles: button centred above the player */
 .about-demo .toolbar { justify-content: center; margin: 0 0 14px; }
+
+/* Gallery: Expand shows one example large, centred; the card header keeps the title and the button on one line */
+.example-head { align-items: center; }
+.example.expanded .example-body { grid-template-columns: 1fr; }
+.example.expanded .square { max-width: 680px; margin: 0 auto; }
